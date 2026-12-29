@@ -4,12 +4,15 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import ImageUpload from '../../../../(components)/ImageUpload';
+import NewsMediaFields from '../../../../(components)/NewsMediaFields';
 import DeleteModal from '../../../../(components)/DeleteModal';
 import { updateNewsAction, deleteNewsAction } from '@/lib/actions/news.actions';
 import { News } from '@/lib/repositories/news.repository';
 
 export default function EditNewsClient({ article }: { article: News }) {
-    const [isUploading, setIsUploading] = useState(false);
+    const [isFeaturedUploading, setIsFeaturedUploading] = useState(false);
+    const [isMediaUploading, setIsMediaUploading] = useState(false);
+    const isUploading = isFeaturedUploading || isMediaUploading;
     const [deleteModal, setDeleteModal] = useState(false);
 
     return (
@@ -83,7 +86,7 @@ export default function EditNewsClient({ article }: { article: News }) {
                         required
                         defaultValue={article.content}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brown focus:border-transparent resize-none"
-                        placeholder="Write your article content here..."
+                        placeholder={'Write your article content here...\n\nPut @carousel or @video on its own line to place the carousel or video there.'}
                     />
                 </div>
 
@@ -109,7 +112,15 @@ export default function EditNewsClient({ article }: { article: News }) {
                     name="image_url"
                     folder="news"
                     currentImage={article.image_url || undefined}
-                    onUploadStatusChange={setIsUploading}
+                    onUploadStatusChange={setIsFeaturedUploading}
+                />
+
+                {/* Carousel + YouTube video, positioned via @carousel / @video in the content */}
+                <NewsMediaFields
+                    contentId="content"
+                    currentCarouselImages={article.carousel_images ?? []}
+                    currentYoutubeUrl={article.youtube_url}
+                    onUploadStatusChange={setIsMediaUploading}
                 />
 
                 {/* Form Actions */}
@@ -125,7 +136,7 @@ export default function EditNewsClient({ article }: { article: News }) {
                         disabled={isUploading}
                         className={`px-6 py-2 bg-brown text-white rounded-lg hover:opacity-90 transition-opacity font-medium ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                        {isUploading ? 'Uploading Image...' : 'Save Changes'}
+                        {isUploading ? 'Uploading Images...' : 'Save Changes'}
                     </button>
                 </div>
             </form>

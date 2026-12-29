@@ -4,10 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ImageUpload from '../../../(components)/ImageUpload';
+import NewsMediaFields from '../../../(components)/NewsMediaFields';
 import { createNewsAction } from '@/lib/actions/news.actions';
 
 export default function NewNewsPage() {
-    const [isUploading, setIsUploading] = useState(false);
+    const [isFeaturedUploading, setIsFeaturedUploading] = useState(false);
+    const [isMediaUploading, setIsMediaUploading] = useState(false);
+    const isUploading = isFeaturedUploading || isMediaUploading;
 
     return (
         <div className="max-w-3xl mx-auto space-y-6">
@@ -67,7 +70,7 @@ export default function NewNewsPage() {
                         rows={12}
                         required
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brown focus:border-transparent resize-none"
-                        placeholder="Write your article content here..."
+                        placeholder={'Write your article content here...\n\nPut @carousel or @video on its own line to place the carousel or video there.'}
                     />
                 </div>
 
@@ -91,7 +94,13 @@ export default function NewNewsPage() {
                     label="Featured Image"
                     name="image_url"
                     folder="news"
-                    onUploadStatusChange={setIsUploading}
+                    onUploadStatusChange={setIsFeaturedUploading}
+                />
+
+                {/* Carousel + YouTube video, positioned via @carousel / @video in the content */}
+                <NewsMediaFields
+                    contentId="content"
+                    onUploadStatusChange={setIsMediaUploading}
                 />
 
                 {/* Form Actions */}
@@ -107,7 +116,7 @@ export default function NewNewsPage() {
                         disabled={isUploading}
                         className={`px-6 py-2 bg-brown text-white rounded-lg hover:opacity-90 transition-opacity font-medium ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                        {isUploading ? 'Uploading Image...' : 'Publish Article'}
+                        {isUploading ? 'Uploading Images...' : 'Publish Article'}
                     </button>
                 </div>
             </form>

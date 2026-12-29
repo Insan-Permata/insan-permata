@@ -22,6 +22,8 @@ export default function ImageUpload({
     onUploadStatusChange
 }: ImageUploadProps) {
     const [preview, setPreview] = useState<string | null>(currentImage || null);
+    // URL of the image stored in Supabase; this (not the local data-URL preview) is what gets submitted.
+    const [uploadedUrl, setUploadedUrl] = useState<string>(currentImage || '');
     const [isUploading, setIsUploading] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,17 +48,20 @@ export default function ImageUpload({
             try {
                 const result = await uploadImageAction(formData);
                 if (result.success && result.url) {
+                    setUploadedUrl(result.url);
                     onUrlChange?.(result.url);
                     // Update the hidden input value if needed, but we'll use a controlled input or just the callback
                 } else {
                     console.error('Upload failed:', result.error);
                     alert('Image upload failed. Please try again.');
                     setPreview(null); // Revert preview on failure
+                    setUploadedUrl('');
                 }
             } catch (error) {
                 console.error('Upload error:', error);
                 alert('Image upload failed.');
                 setPreview(null);
+                setUploadedUrl('');
             } finally {
                 setIsUploading(false);
                 onUploadStatusChange?.(false);
@@ -66,6 +71,7 @@ export default function ImageUpload({
 
     const handleRemove = () => {
         setPreview(null);
+        setUploadedUrl('');
         onUrlChange?.('');
         if (inputRef.current) {
             inputRef.current.value = '';
@@ -85,7 +91,7 @@ export default function ImageUpload({
             </label>
 
             {/* Hidden input to store the URL for form submission if name is provided */}
-            {name && <input type="hidden" name={name} value={preview || ''} />}
+            {name && <input type="hidden" name={name} value={uploadedUrl} />}
 
             <input
                 ref={inputRef}

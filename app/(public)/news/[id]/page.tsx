@@ -3,6 +3,9 @@ import PageHero from '../../(component)/PageHero';
 import Breadcrumbs from '../../(component)/Breadcrumbs';
 import { getNewsById } from '@/lib/repositories/news.repository';
 import { Calendar, User } from 'lucide-react';
+import NewsImageCarousel from '../../(component)/NewsImageCarousel';
+import { parseNewsContent } from '@/lib/utils/news-content';
+import { getYouTubeEmbedUrl } from '@/lib/utils/youtube';
 
 interface NewsDetailPageProps {
     params: Promise<{
@@ -23,6 +26,13 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
         month: 'long',
         day: 'numeric',
         year: 'numeric',
+    });
+
+    const carouselImages = newsItem.carousel_images ?? [];
+    const videoEmbedUrl = newsItem.youtube_url ? getYouTubeEmbedUrl(newsItem.youtube_url) : null;
+    const blocks = parseNewsContent(newsItem.content, {
+        carousel: carouselImages.length > 0,
+        video: videoEmbedUrl !== null,
     });
 
     return (
@@ -80,9 +90,35 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
               prose-ul:my-6 prose-li:text-foreground/80 prose-li:mb-2
               prose-strong:text-foreground prose-strong:font-semibold
               prose-img:rounded-xl prose-img:shadow-lg prose-img:my-8 prose-img:w-full"
-                        style={{ whiteSpace: 'pre-wrap' }}
                     >
-                        {newsItem.content}
+                        {blocks.map((block, i) => {
+                            if (block.type === 'carousel') {
+                                return <NewsImageCarousel key={i} images={carouselImages} alt={newsItem.title} />;
+                            }
+                            if (block.type === 'video' && videoEmbedUrl) {
+                                return (
+                                    <div key={i} className="not-prose relative w-full aspect-video my-8 rounded-xl overflow-hidden shadow-lg bg-black">
+                                        <iframe
+                                            src={videoEmbedUrl}
+                                            title={newsItem.title}
+                                            className="absolute inset-0 w-full h-full"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                            referrerPolicy="strict-origin-when-cross-origin"
+                                            allowFullScreen
+                                            loading="lazy"
+                                        />
+                                    </div>
+                                );
+                            }
+                            if (block.type === 'text') {
+                                return (
+                                    <div key={i} style={{ whiteSpace: 'pre-wrap' }}>
+                                        {block.text}
+                                    </div>
+                                );
+                            }
+                            return null;
+                        })}
                     </div>
                 </div>
             </article>
