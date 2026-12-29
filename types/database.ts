@@ -126,6 +126,7 @@ export type Database = {
       news: {
         Row: {
           author: string
+          carousel_images: string[]
           content: string
           created_at: string | null
           excerpt: string | null
@@ -134,9 +135,11 @@ export type Database = {
           published_at: string | null
           title: string
           updated_at: string | null
+          youtube_url: string | null
         }
         Insert: {
           author: string
+          carousel_images?: string[]
           content: string
           created_at?: string | null
           excerpt?: string | null
@@ -145,9 +148,11 @@ export type Database = {
           published_at?: string | null
           title: string
           updated_at?: string | null
+          youtube_url?: string | null
         }
         Update: {
           author?: string
+          carousel_images?: string[]
           content?: string
           created_at?: string | null
           excerpt?: string | null
@@ -156,6 +161,7 @@ export type Database = {
           published_at?: string | null
           title?: string
           updated_at?: string | null
+          youtube_url?: string | null
         }
         Relationships: []
       }

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getChildById } from '@/lib/repositories/children.repository';
 import PageHero from '../../(component)/PageHero';
 import Breadcrumbs from '../../(component)/Breadcrumbs';
+import { getYouTubeEmbedUrl } from '@/lib/utils/youtube';
 
 interface ChildDetailPageProps {
     params: Promise<{
@@ -47,25 +48,6 @@ export default async function ChildDetailPage({ params }: ChildDetailPageProps) 
         if (age <= 15) return 'Early Teens (12–15)';
         if (age <= 19) return 'Late Teens (16–19)';
         return null;
-    };
-
-    const getYouTubeEmbedUrl = (url: string): string | null => {
-        try {
-            const u = new URL(url);
-            let videoId: string | null = null;
-            if (u.hostname === 'youtu.be') {
-                videoId = u.pathname.slice(1).split('?')[0];
-            } else if (u.hostname.includes('youtube.com')) {
-                if (u.pathname === '/watch') {
-                    videoId = u.searchParams.get('v');
-                } else if (u.pathname.startsWith('/embed/')) {
-                    videoId = u.pathname.split('/embed/')[1].split('?')[0];
-                }
-            }
-            return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
-        } catch {
-            return null;
-        }
     };
 
     const age = calculateAge(child.date_of_birth);
